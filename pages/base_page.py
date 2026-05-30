@@ -14,6 +14,11 @@ class BasePage:
         self.driver.get(f"{BASE_URL}{path}")
         self._wait_overlay_gone()
 
+    def navigate_to(self, url):
+        """Переход по абсолютному URL с ожиданием исчезновения оверлея."""
+        self.driver.get(url)
+        self._wait_overlay_gone()
+
     def _wait_overlay_gone(self, timeout=5):
         try:
             WebDriverWait(self.driver, timeout).until(
@@ -60,5 +65,19 @@ class BasePage:
     def wait_url_contains(self, path):
         self.wait.until(EC.url_contains(path))
 
+    def wait_url_equals(self, url, timeout=15):
+        """Ожидание точного соответствия текущего URL (без завершающего слэша)."""
+        WebDriverWait(self.driver, timeout).until(
+            lambda d: d.current_url.rstrip("/") == url.rstrip("/")
+        )
+
     def get_current_url(self):
         return self.driver.current_url
+
+    def execute_js(self, script, *args):
+        """Выполнение JavaScript-кода через драйвер."""
+        return self.driver.execute_script(script, *args)
+
+    def wait_until(self, condition, timeout=15):
+        """Ожидание произвольного условия с заданным таймаутом."""
+        return WebDriverWait(self.driver, timeout).until(condition)

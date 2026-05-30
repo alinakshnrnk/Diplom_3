@@ -5,6 +5,7 @@ import requests
 from selenium import webdriver
 
 from helpers.config import BASE_URL, API_URL
+from pages.login_page import LoginPage
 
 
 def _random_string(length=8):
@@ -52,7 +53,8 @@ def registered_user():
         "name": _random_string(),
     }
     response = requests.post(f"{API_URL}/auth/register", json=user)
-    assert response.status_code == 200, f"Не удалось создать пользователя: {response.text}"
+    if response.status_code != 200:
+        pytest.fail(f"Не удалось создать пользователя: {response.text}")
     data = response.json()
     user["access_token"] = data["accessToken"]
     user["refresh_token"] = data["refreshToken"]
@@ -71,16 +73,12 @@ def registered_user():
 
 @pytest.fixture
 def logged_in_driver(driver, registered_user):
-
-    from pages.login_page import LoginPage
-
     login_page = LoginPage(driver)
     login_page.open()
     login_page.login(registered_user["email"], registered_user["password"])
 
     token = driver.execute_script("return localStorage.getItem('accessToken');")
-    assert token, (
-        f"Текущий URL: {driver.current_url}"
-    )
+    if not token:
+        pytest.fail(f"Токен не найден после входа. Текущий URL: {driver.current_url}")
 
     return driver

@@ -1,7 +1,5 @@
 import allure
 from selenium.webdriver.common.action_chains import ActionChains
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from pages.base_page import BasePage
 from locators.locators import (
     ConstructorPageLocators,
@@ -67,7 +65,7 @@ class ConstructorPage(BasePage):
         if self.get_first_ingredient_counter() == counter_before:
             ingredient = self.find(ConstructorPageLocators.FIRST_INGREDIENT)
             drop_zone = self.find(ConstructorPageLocators.CONSTRUCTOR_DROP_ZONE)
-            self.driver.execute_script(_DND_JS, ingredient, drop_zone)
+            self.execute_js(_DND_JS, ingredient, drop_zone)
 
     @allure.step("Клик по кнопке 'Оформить заказ'")
     def click_place_order(self):
@@ -81,10 +79,11 @@ class ConstructorPage(BasePage):
     @allure.step("Получить номер оформленного заказа из модального окна")
     def get_order_number_from_modal(self):
         self.find_visible(OrderConfirmationModalLocators.ORDER_NUMBER)
-        WebDriverWait(self.driver, 60).until(
+        self.wait_until(
             lambda d: (
                 d.find_element(*OrderConfirmationModalLocators.ORDER_NUMBER).text.strip().isdigit()
                 and d.find_element(*OrderConfirmationModalLocators.ORDER_NUMBER).text.strip() != "9999"
-            )
+            ),
+            timeout=60,
         )
         return self.find_visible(OrderConfirmationModalLocators.ORDER_NUMBER).text.strip()

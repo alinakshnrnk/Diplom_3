@@ -1,6 +1,4 @@
 import allure
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from pages.base_page import BasePage
 from helpers.config import BASE_URL
 from locators.locators import AccountPageLocators, HeaderLocators
@@ -9,10 +7,9 @@ from locators.locators import AccountPageLocators, HeaderLocators
 class AccountPage(BasePage):
 
     def open(self):
-        self.driver.get(BASE_URL)
-        self._wait_overlay_gone()
+        self.navigate_to(BASE_URL)
         self.click(HeaderLocators.PERSONAL_ACCOUNT_LINK)
-        WebDriverWait(self.driver, 15).until(EC.url_contains("/account"))
+        self.wait_url_contains("/account")
         self._wait_overlay_gone()
 
     @allure.step("Проверка: открыта страница личного кабинета")

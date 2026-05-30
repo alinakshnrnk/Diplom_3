@@ -1,5 +1,4 @@
 import allure
-from selenium.webdriver.support.ui import WebDriverWait
 from pages.base_page import BasePage
 from helpers.config import BASE_URL
 from locators.locators import LoginPageLocators
@@ -16,9 +15,7 @@ class LoginPage(BasePage):
         self.type_text(LoginPageLocators.EMAIL_INPUT, email)
         self.type_text(LoginPageLocators.PASSWORD_INPUT, password)
         self.click(LoginPageLocators.LOGIN_BUTTON)
-        WebDriverWait(self.driver, 15).until(
-            lambda d: d.current_url.rstrip("/") == BASE_URL
-        )
+        self.wait_url_equals(BASE_URL)
 
     @allure.step("Клик по ссылке 'Восстановить пароль'")
     def click_forgot_password(self):

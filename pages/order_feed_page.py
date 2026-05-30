@@ -1,6 +1,6 @@
 import allure
 from pages.base_page import BasePage
-from locators.locators import OrderFeedPageLocators
+from locators.locators import OrderFeedPageLocators, OrderHistoryPageLocators
 
 
 class OrderFeedPage(BasePage):
@@ -39,6 +39,5 @@ class OrderFeedPage(BasePage):
 
     @allure.step("Получить все номера заказов из ленты")
     def get_all_order_numbers_in_feed(self):
-        from locators.locators import OrderHistoryPageLocators
         elements = self.find_all(OrderHistoryPageLocators.ORDER_NUMBERS)
         return [el.text.strip() for el in elements]
